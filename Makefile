@@ -29,3 +29,7 @@ check-staple:
 	xcrun stapler validate dist/hid-inspector.dmg
 
 notarized-dmg: dist notarize
+
+.PHONY: format
+format:
+	clang-format -i -- vendor/pqrs-vendor-lock.json

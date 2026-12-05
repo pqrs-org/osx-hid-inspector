@@ -1,0 +1,11 @@
+[
+  "cxxopts",
+  "pqrs_cf_cf_ptr",
+  "pqrs_cf_json",
+  "pqrs_osx_iokit_hid_device",
+  "pqrs_osx_iokit_hid_element",
+  "pqrs_osx_iokit_iterator",
+  "pqrs_osx_iokit_object_ptr",
+  "pqrs_osx_iokit_registry_entry",
+  "pqrs_osx_kern_return"
+]

@@ -29,10 +29,11 @@ void make_json(const pqrs::osx::iokit_registry_entry& registry_entry, nlohmann::
                                                               pqrs::cf::json::strip_option::collapse_dictionary);
 
       // Convert ReportDescriptor for https://eleccelerator.com/usbdescreqparser/
-      if (auto reportDescriptor = pqrs::json::find_array(json["properties"], "ReportDescriptor")) {
+      if (auto reportDescriptor = json["properties"].find("ReportDescriptor");
+          reportDescriptor != json["properties"].end() && reportDescriptor->is_array()) {
         std::stringstream ss;
 
-        for (const auto& j : reportDescriptor->value()) {
+        for (const auto& j : *reportDescriptor) {
           if (ss.tellp() > 0) {
             ss << " ";
           }
@@ -46,16 +47,18 @@ void make_json(const pqrs::osx::iokit_registry_entry& registry_entry, nlohmann::
       }
 
       // Make `Elements` compact
-      if (auto elements1 = pqrs::json::find_array(json["properties"], "Elements")) {
+      if (auto elements1 = json["properties"].find("Elements");
+          elements1 != json["properties"].end() && elements1->is_array()) {
         auto new_elements1 = nlohmann::json::array();
 
-        for (const auto& e1 : elements1->value()) {
+        for (const auto& e1 : *elements1) {
           new_elements1.push_back(e1);
 
-          if (auto elements2 = pqrs::json::find_array(new_elements1.back(), "Elements")) {
+          if (auto elements2 = new_elements1.back().find("Elements");
+              elements2 != new_elements1.back().end() && elements2->is_array()) {
             auto new_elements2 = nlohmann::json::array();
 
-            for (const auto& e2 : elements2->value()) {
+            for (const auto& e2 : *elements2) {
               auto s = e2.dump();
               s.erase(std::remove(std::begin(s), std::end(s), '"'), std::end(s));
 

@@ -1,5 +1,7 @@
+#include <exception>
 #include <iomanip>
 #include <map>
+#include <optional>
 #include <pqrs/cf/json.hpp>
 #include <pqrs/osx/iokit_hid_element.hpp>
 #include <pqrs/osx/iokit_registry_entry.hpp>
@@ -7,6 +9,16 @@
 #include <sstream>
 
 namespace {
+std::optional<int> find_int(const nlohmann::json& json, const char* key) {
+  if (auto it = json.find(key); it != json.end()) {
+    try {
+      return it->get<int>();
+    } catch (const std::exception&) {
+    }
+  }
+  return std::nullopt;
+}
+
 typedef std::map<pqrs::osx::iokit_hid_element_type,
                  std::map<pqrs::hid::report_id::value_t,
                           std::map<pqrs::hid::usage_page::value_t,
@@ -15,12 +27,12 @@ typedef std::map<pqrs::osx::iokit_hid_element_type,
 
 void collect_usage(collected_result_t& result, const nlohmann::json& json) {
   if (json.is_object()) {
-    if (auto elements = pqrs::json::find_json(json, "Elements")) {
-      for (const auto& dictionary : elements->value()) {
-        if (auto element_type = pqrs::json::find<int>(dictionary, "Type")) {
-          if (auto report_id = pqrs::json::find<int>(dictionary, "ReportID")) {
-            if (auto usage_page = pqrs::json::find<int>(dictionary, "UsagePage")) {
-              if (auto usage = pqrs::json::find<int>(dictionary, "Usage")) {
+    if (auto elements = json.find("Elements"); elements != json.end()) {
+      for (const auto& dictionary : *elements) {
+        if (auto element_type = find_int(dictionary, "Type")) {
+          if (auto report_id = find_int(dictionary, "ReportID")) {
+            if (auto usage_page = find_int(dictionary, "UsagePage")) {
+              if (auto usage = find_int(dictionary, "Usage")) {
                 auto et = pqrs::osx::iokit_hid_element_type(*element_type);
                 auto r = pqrs::hid::report_id::value_t(*report_id);
                 auto up = pqrs::hid::usage_page::value_t(*usage_page);
@@ -69,8 +81,8 @@ void output(pqrs::osx::iokit_registry_entry registry_entry) {
                "PrimaryUsagePage",
                "PrimaryUsage",
            }) {
-        if (auto it = pqrs::json::find_json(properties_json, key)) {
-          std::cout << "    " << key << ": " << it->value() << std::endl;
+        if (auto it = properties_json.find(key); it != properties_json.end()) {
+          std::cout << "    " << key << ": " << *it << std::endl;
         }
       }
 
